@@ -103,8 +103,10 @@ onAuthStateChanged(auth, async (user) => {
     const omikujiUserId = await resolveOmikujiUserId(currentUid);
     if (omikujiUserId) unsubscribeSitePerks = startSitePerksListener(omikujiUserId);
 
-    if (currentUid === ADMIN_UID) {
-      adminSection.classList.remove('hidden');
+    // 管理者 = 決まったアカウント、または管理者ロール(sharedUserRoles)の人(2026-11-24)。
+    // トップページの管理者通知・Firestoreルールの isAdmin() と同じ判定にそろえる
+    // (以前は決まったアカウントだけだったため、ロールの人は通知を押しても確認欄が出なかった)。
+    if (currentUid === ADMIN_UID || await hasAdminRole(omikujiUserId)) {
       unsubscribeAdminFlagged = startAdminFlaggedListener();
     } else {
       adminSection.classList.add('hidden');
@@ -120,6 +122,17 @@ onAuthStateChanged(auth, async (user) => {
     storageApp.classList.add('hidden');
   }
 });
+
+async function hasAdminRole(omikujiUserId) {
+  if (!omikujiUserId) return false;
+  try {
+    const snap = await getDoc(doc(db, 'sharedUserRoles', omikujiUserId));
+    return snap.exists() && snap.data().role === 'admin';
+  } catch (e) {
+    console.error('[storage] role lookup failed', e);
+    return false;
+  }
+}
 
 async function resolveOmikujiUserId(uid) {
   try {
@@ -554,7 +567,15 @@ function startAdminFlaggedListener() {
   }, (e) => console.error('[storage] admin flagged listen failed', e));
 }
 
+// 確認欄は保留中の画像があるときだけ出す(ページの先頭に置いているので、無いときは邪魔にしない)。
+// トップページの通知やPCの通知から #admin-section 付きで開かれたときは、出たところまでスクロールする。
+let adminScrolled = false;
 function renderAdminFlagged(items) {
+  adminSection.classList.toggle('hidden', items.length === 0);
+  if (items.length && !adminScrolled && location.hash === '#admin-section') {
+    adminScrolled = true;
+    requestAnimationFrame(() => adminSection.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
   adminFlaggedList.innerHTML = '';
   adminFlaggedEmpty.classList.toggle('hidden', items.length > 0);
 

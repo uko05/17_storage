@@ -19,7 +19,7 @@
     <meta name="twitter:site" content="@uko_dayo_">
     <meta name="robots" content="noindex">
 
-    <link rel="stylesheet" href="styles.css?v=2.2" />
+    <link rel="stylesheet" href="styles.css?v=2.3" />
 
     <!-- Favicon -->
     <link rel="icon" href="public/scripts/favicon_io/favicon.ico" type="image/x-icon">
@@ -62,6 +62,14 @@
             <a href="https://uko05.github.io/24_AccountCenter/" class="primary-btn" data-i18n="loginGateBtn">アカウント管理へ</a>
         </section>
 
+        <!-- 管理者専用(決まったアカウント・管理者ロール。保留中の画像があるときだけ表示、ページの先頭に置く): SafeSearchで保留(flagged)になった画像の確認画面 -->
+        <section class="portal-section hidden" id="admin-section">
+            <h2>モデレーション確認(管理者専用)</h2>
+            <p class="hint">SafeSearchで「グレーゾーン」と判定され、公開が保留されている画像です。7日間確認しないと自動的に削除されます。</p>
+            <div class="storage-admin-list" id="admin-flagged-list"></div>
+            <p class="hint hidden" id="admin-flagged-empty">保留中の画像はありません。</p>
+        </section>
+
         <!-- ログイン後のメインコンテンツ -->
         <div class="storage-app hidden" id="storage-app">
 
@@ -90,13 +98,6 @@
 
         </div>
 
-        <!-- 管理者(自分)専用: SafeSearchで保留(flagged)になった画像の確認画面 -->
-        <section class="portal-section hidden" id="admin-section">
-            <h2>モデレーション確認(管理者専用)</h2>
-            <p class="hint">SafeSearchで「グレーゾーン」と判定され、公開が保留されている画像です。7日間確認しないと自動的に削除されます。</p>
-            <div class="storage-admin-list" id="admin-flagged-list"></div>
-            <p class="hint hidden" id="admin-flagged-empty">保留中の画像はありません。</p>
-        </section>
 
     </main>
 
@@ -110,10 +111,10 @@
         <span id="uko-account-status-slot"></span>
     </footer>
 
-    <span class="site-version" id="site-version">v2.2</span>
+    <span class="site-version" id="site-version">v2.3</span>
 
     <script type="module" src="firebaseConfig.js"></script>
-    <script type="module" src="script.js"></script>
+    <script type="module" src="script.js?v=2.3"></script>
     <script type="module" src="https://uko05.github.io/24_AccountCenter/account-status.js"></script>
 
     <!-- 共通サイドバー -->
